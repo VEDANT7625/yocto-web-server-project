@@ -1,0 +1,26 @@
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt update && apt install -y \
+    gawk wget git diffstat unzip texinfo gcc build-essential \
+    chrpath socat cpio python3 python3-pip python3-pexpect \
+    xz-utils debianutils iputils-ping python3-git python3-jinja2 \
+    libegl1-mesa libsdl1.2-dev pylint xterm locales sudo \
+    file lz4 zstd
+
+# Set locale
+RUN locale-gen en_US.UTF-8
+ENV LANG=en_US.UTF-8
+
+# Create user
+RUN useradd -ms /bin/bash yocto && echo "yocto ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+USER yocto
+WORKDIR /home/yocto
+
+# Clone Yocto
+RUN git clone https://git.yoctoproject.org/poky -b kirkstone
+
+WORKDIR /home/yocto/poky
+
+CMD ["/bin/bash"]
